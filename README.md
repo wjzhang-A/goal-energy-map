@@ -15,7 +15,7 @@ npm install
 npm run demo
 ```
 
-然后打开 **http://127.0.0.1:4339/demo.html**。Windows 也可双击 **启动演示.cmd**。首次安装会自动解压仓库内的素材包；首次演示会自动构建页面。
+然后打开 [本机演示入口](http://127.0.0.1:4339/demo.html)。Windows 也可双击 **启动演示.cmd**。首次安装会自动解压仓库内的素材包；首次演示会自动构建页面。
 
 演示包含：
 
@@ -52,7 +52,7 @@ npm run build
 npm start
 ```
 
-打开 **http://127.0.0.1:4319**，Windows 可使用 **启动目标能量地图.cmd**。正式版默认创建空白目标，本地数据保存到 `data/state.json`。演示数据与其分开保存。
+打开 [本机任务地图](http://127.0.0.1:4319)，Windows 可使用 **启动目标能量地图.cmd**。正式版默认创建空白目标，本地数据保存到 `data/state.json`。演示数据与其分开保存。
 
 在图册管理中导入自己电脑上的 Wallpaper Engine 网页壁纸目录；页面会检查 `project.json` 或 `index.html`，并识别重复入口。默认兼容原 Windows Steam Workshop 目录，也可以用环境变量指定视频目录：
 
