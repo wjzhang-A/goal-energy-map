@@ -1,7 +1,98 @@
-# GitHub Connection Test
+# 目标能量地图 · Goal Energy Map
 
-A minimal upload test for the Goal Energy Map project.
+**把计划不断拆小，让每一次完成都能被看见。**
 
-Open `index.html` in a browser to see the test page. This repository contains only a standalone sample page; it contains no personal tasks, collection records, local paths, or Wallpaper Engine assets.
+这个项目最初只是想做一个番茄钟和计划表。选择流程图来组织计划，是因为我认为：任务和计划本来就应该不断拆分。一个遥远的大目标，可以拆成几个方向，再拆成阶段，最后拆成今天真正能做的一小步。
 
-Created on 2026-12-02.
+我们不一定缺少目标，有时只是目标太大，过程又缺少反馈。希望这张地图能让每次小小的完成都带来一点成就感，让学习和行动更容易持续下去。
+
+## 先体验一下
+
+安装 **Node.js 22 或更高版本**，下载仓库并解压。在项目目录运行：
+
+```sh
+npm install
+npm run demo
+```
+
+然后打开 **http://127.0.0.1:4339/demo.html**。Windows 也可双击 **启动演示.cmd**。首次安装会自动解压仓库内的素材包；首次演示会自动构建页面。
+
+演示包含：
+
+- 一棵可编辑的多层任务树：展开分支、双击改名、右键增加或删除任务。
+- 5 位动态人物、5 段随机奖励视频和 200 次演示抽卡机会。
+- 第一位人物完整收藏，可直接查看互动神秘卡；其他人物保留部分卡位用于体验收集。
+- 番茄钟、图册、碎片兑换、星标任务与企鹅伙伴。
+
+**演示使用独立的 `data/demo-state.json`，不读取个人任务和收藏。** 重新启动会保留演示进度。要从头体验，停止演示后移走该文件，再启动即可。
+
+> 这是需要本地 Node 服务的完整交互演示。GitHub 仓库页面本身不会运行番茄钟、文件导入和视频服务。
+
+## 功能
+
+| 模块 | 可以做什么 |
+| --- | --- |
+| 任务地图 | 终极目标 → 工作 → 阶段 → 日任务，可继续任意拆分；自动布局、平移缩放、折叠与星标定位 |
+| 完成反馈 | 按末级任务汇总进度，完成后庆祝、名句、随机视频与奖励；保留灰色完成记录 |
+| 番茄钟 | 自定义分钟数、开始、暂停、继续、结束；按实际专注时间结算与统计 |
+| 专注统计 | 按画布查看每日、每周、每月、每年及最近七天时长 |
+| 抽卡与收藏 | 单抽、十连、保底、重复碎片、兑换、人物收藏与星标卡池 |
+| 动态卡面 | N/R/SR/SSR/UR 与 14 种闪面；集齐闪面解锁原壁纸互动神秘卡 |
+| 企鹅伙伴 | 专注和首次完成任务赚取元宝；喂食、清洁、陪玩、成长与装饰；不会死亡或丢失长期成长 |
+| 人物管理 | 自定义卡包与关键词、目录扫描、批量导入、跨卡包路径去重、删除人物 |
+| 多画布 | 任务、星标、时间统计分开；图册、抽卡余额和伙伴共享 |
+
+普通闪卡保持闪光与转动效果，不开放原壁纸互动和声音。神秘卡允许壁纸自身支持的互动与声音，提供全屏按钮。浏览器可能需要点击后才能播放声音或视频。
+
+## 作为自己的计划表使用
+
+```sh
+npm install
+npm run build
+npm start
+```
+
+打开 **http://127.0.0.1:4319**，Windows 可使用 **启动目标能量地图.cmd**。正式版默认创建空白目标，本地数据保存到 `data/state.json`。演示数据与其分开保存。
+
+在图册管理中导入自己电脑上的 Wallpaper Engine 网页壁纸目录；页面会检查 `project.json` 或 `index.html`，并识别重复入口。默认兼容原 Windows Steam Workshop 目录，也可以用环境变量指定视频目录：
+
+```powershell
+$env:GOAL_MAP_VIDEO_PATH='D:\MyRewardVideos'
+npm start
+```
+
+可选环境变量：`GOAL_MAP_STATE_PATH`、`GOAL_MAP_PORT`、`GOAL_MAP_WALLPAPER_PORT`、`GOAL_MAP_VIDEO_PATH`。服务仅监听 `127.0.0.1`，适合本机单用户使用；不要直接当作公网多用户服务部署。
+
+## 演示素材
+
+人物和视频来自本机已有的 Wallpaper Engine 素材，以压缩包放在 `demo/assets/`，运行时解压。**不需要原电脑的 Steam 目录。** 五位人物为玛律恰娜、阿尔卡娜、多萝西、普丽瓦蒂和小红帽，均放入「胜利女神：NIKKE」卡包。
+
+完整来源、Workshop ID、对应文件与许可边界见 [演示素材来源](demo/SOURCES.md) 和 [第三方说明](THIRD_PARTY_NOTICES.md)。素材仍属于原作者和原权利人，不因被放入仓库而获得新的开放许可。
+
+## 开发
+
+```sh
+npm test
+npm run build
+# 正式服务运行时，另开终端：
+npm run dev
+```
+
+- React 19 / Vite：应用与构建。
+- React Flow / d3-flextree：任务画布和可变尺寸树布局。
+- React Bits / GSAP：标题、聚光与过渡动画。
+- cards-css / react-cards-opening：闪卡、拆包与翻卡反馈。
+- Node.js：本地状态、素材导入和支持 Range 请求的视频服务。
+
+```text
+src/                 任务、番茄钟、奖励、图册和伙伴
+server.mjs           本地 API 与资源服务
+public/demo.html     演示介绍页
+demo/characters.json 五位演示人物
+demo/state.mjs       仅包含虚构任务的演示初始数据
+demo/assets/         七个素材压缩包：五位人物、五段视频、界面资源
+scripts/demo.mjs     独立演示启动器
+data/                本机存档，不提交到仓库
+```
+
+当前版本重点是 Windows 本地体验。macOS/Linux 解压需系统提供 `unzip`；一键启动脚本仅适用于 Windows。

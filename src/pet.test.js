@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newPet, settlePet, rewardPetTask, rewardPetFocus, buyPetItem } from './pet.js';
+const now = '2026-12-02T04:00:00.000Z';
+const later = hours => new Date(Date.parse(now) + hours * 3_600_000).toISOString();
+test('pet focus pays actual time once, carries minute fractions, and preserves cards', () => {
+  const cards = [{ id: 'existing' }];
+  const start = { pet: newPet(now), collection: { cards, keys: 15 } };
+  const one = rewardPetFocus(start, 's1', 59, now);
+  assert.equal(one.pet.coins, 30);
+  const two = rewardPetFocus(one, 's2', 1, now);
+  assert.equal(two.pet.coins, 31);
+  assert.strictEqual(rewardPetFocus(two, 's2', 1, now), two);
+  assert.strictEqual(two.collection.cards, cards);
+  assert.equal(two.collection.keys, 15);
+});
+test('task rewards are capped daily and cannot be claimed twice', () => {
+  let state = { pet: newPet(now) };
+  for (let i = 0; i < 5; i++) state = rewardPetTask(state, `t${i}`, now);
+  assert.equal(state.pet.coins, 60);
+  assert.equal(state.pet.growth, 25);
+  assert.strictEqual(rewardPetTask(state, 't0', later(24)), state);
+  const nextDay = rewardPetTask(state, 'new', later(24));
+  assert.equal(nextDay.pet.coins, 70);
+});
+test('offline losses cap, neglect persists until recovery and nursing is paid only once', () => {
+  const pet = settlePet(newPet(now), later(168));
+  assert.equal(pet.hunger, 32);
+  assert.equal(pet.clean, 56);
+  assert.equal(pet.neglect, 3);
+  assert.equal(pet.growth, 0);
+  let state = { pet: { ...pet, coins: 60 } };
+  state = buyPetItem(state, 'care', later(168));
+  assert.equal(state.pet.coins, 40);
+  assert.equal(buyPetItem(state, 'care', later(168)), null);
+  state = rewardPetFocus(state, 'recover', 1800, later(168));
+  assert.equal(state.pet.neglect, 3);
+  state = buyPetItem(state, 'play', later(168));
+  assert.equal(state.pet.neglect, 0);
+  assert.equal(state.pet.coins, 50);
+  assert.equal(buyPetItem({ pet: { ...state.pet, coins: 0 } }, 'food', later(168)), null);
+});
+test('permanent pet decorations require level, cost once and preserve growth', () => {
+  const state = { pet: { ...newPet(now), coins: 300 } };
+  assert.equal(buyPetItem(state, 'ribbon', now), null);
+  const unlocked = buyPetItem({ pet: { ...state.pet, growth: 120 } }, 'ribbon', now);
+  assert.equal(unlocked.pet.coins, 200);
+  assert.deepEqual(unlocked.pet.decorations, ['ribbon']);
+  assert.equal(unlocked.pet.growth, 120);
+  assert.equal(buyPetItem(unlocked, 'ribbon', now), null);
+});
